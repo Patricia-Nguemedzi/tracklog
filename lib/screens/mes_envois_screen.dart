@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-
 import '../models/envoi.dart';
+import 'details_envoi_screen.dart';
 
 class MesEnvoisScreen extends StatelessWidget {
   const MesEnvoisScreen({super.key});
@@ -39,6 +39,13 @@ class MesEnvoisScreen extends StatelessWidget {
                 '${envoi.statut}',
               ),
               isThreeLine: true,
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (context) => DetailsEnvoiScreen(envoi: envoi),
+                  ),
+                );
+              },
             ),
           );
         },
