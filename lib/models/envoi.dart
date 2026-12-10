@@ -8,6 +8,8 @@ class Envoi {
     this.optionLivraison = 'Standard',
     this.expediteur,
     this.destinataire,
+    this.adresseDepart,
+    this.adresseDestination,
   });
 
   final String numeroSuivi;
@@ -18,4 +20,6 @@ class Envoi {
   final String optionLivraison;
   final String? expediteur;
   final String? destinataire;
+  final String? adresseDepart;
+  final String? adresseDestination;
 }

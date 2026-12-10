@@ -4,10 +4,10 @@ import '../models/envoi.dart';
 
 class NouvelEnvoiScreen extends StatefulWidget {
   const NouvelEnvoiScreen({
-    super.key, 
+    super.key,
     required this.numeroSuivi,
     this.envoiInitial,
-    });
+  });
 
   final String numeroSuivi;
   final Envoi? envoiInitial;
@@ -22,13 +22,22 @@ class _NouvelEnvoiScreenState extends State<NouvelEnvoiScreen> {
   String _villeDestination = '';
   String _expediteur = '';
   String _destinataire = '';
+  String _adresseDepart = '';
+  String _adresseDestination = '';
+
+  String? _validerAdresse(String? valeur) {
+    if (valeur == null || valeur.trim().isEmpty) {
+      return 'Saisis une adresse.';
+    }
+    return null;
+  }
 
   String? _validerNom(String? valeur) {
     if (valeur == null || valeur.trim().isEmpty) {
       return 'Saisis un nom.';
+    }
+    return null;
   }
-  return null;
-}
 
   double? _poidsKg;
   String _optionLivraison = 'Standard';
@@ -36,12 +45,12 @@ class _NouvelEnvoiScreenState extends State<NouvelEnvoiScreen> {
   @override
   void initState() {
     super.initState();
-  _optionLivraison = widget.envoiInitial?.optionLivraison ?? 'Standard';
-}
+    _optionLivraison = widget.envoiInitial?.optionLivraison ?? 'Standard';
+  }
 
-double? _lirePoids(String? valeur) {
-  return double.tryParse((valeur ?? '').trim().replaceAll(',', '.'));
-}
+  double? _lirePoids(String? valeur) {
+    return double.tryParse((valeur ?? '').trim().replaceAll(',', '.'));
+  }
 
   String? _validerVille(String? valeur) {
     if (valeur == null || valeur.trim().isEmpty) {
@@ -65,6 +74,8 @@ double? _lirePoids(String? valeur) {
         optionLivraison: _optionLivraison,
         expediteur: _expediteur,
         destinataire: _destinataire,
+        adresseDepart: _adresseDepart,
+        adresseDestination: _adresseDestination,
       ),
     );
   }
@@ -74,22 +85,20 @@ double? _lirePoids(String? valeur) {
     final estModification = widget.envoiInitial != null;
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          estModification ? 'Modifier l\'envoi' : 'Nouvel envoi',
-        ),
+        title: Text(estModification ? 'Modifier l\'envoi' : 'Nouvel envoi'),
       ),
       body: Form(
         key: _formKey,
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-
             TextFormField(
               initialValue: widget.envoiInitial?.expediteur,
               decoration: const InputDecoration(labelText: 'Expéditeur'),
               validator: _validerNom,
               onSaved: (valeur) => _expediteur = valeur!.trim(),
             ),
+
             const SizedBox(height: 16),
             TextFormField(
               initialValue: widget.envoiInitial?.destinataire,
@@ -97,6 +106,7 @@ double? _lirePoids(String? valeur) {
               validator: _validerNom,
               onSaved: (valeur) => _destinataire = valeur!.trim(),
             ),
+
             const SizedBox(height: 16),
 
             TextFormField(
@@ -105,6 +115,15 @@ double? _lirePoids(String? valeur) {
               validator: _validerVille,
               onSaved: (valeur) => _villeDepart = valeur!.trim(),
             ),
+
+            const SizedBox(height: 16),
+            TextFormField(
+              initialValue: widget.envoiInitial?.adresseDepart,
+              decoration: const InputDecoration(labelText: 'Adresse de départ'),
+              validator: _validerAdresse,
+              onSaved: (valeur) => _adresseDepart = valeur!.trim(),
+            ),
+
             const SizedBox(height: 16),
             TextFormField(
               initialValue: widget.envoiInitial?.villeDestination,
@@ -117,9 +136,21 @@ double? _lirePoids(String? valeur) {
 
             const SizedBox(height: 16),
             TextFormField(
+              initialValue: widget.envoiInitial?.adresseDestination,
+              decoration: const InputDecoration(
+                labelText: 'Adresse de destination',
+              ),
+              validator: _validerAdresse,
+              onSaved: (valeur) => _adresseDestination = valeur!.trim(),
+            ),
+
+            const SizedBox(height: 16),
+            TextFormField(
               initialValue: widget.envoiInitial?.poidsKg?.toString(),
               decoration: const InputDecoration(labelText: 'Poids (kg)'),
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               validator: (valeur) {
                 final poids = _lirePoids(valeur);
                 if (poids == null || !poids.isFinite || poids <= 0) {
@@ -128,29 +159,31 @@ double? _lirePoids(String? valeur) {
                 return null;
               },
               onSaved: (valeur) => _poidsKg = _lirePoids(valeur),
-      ),
-      const SizedBox(height: 16),
-      const Text('Option de livraison'),
-        Wrap(
-          spacing: 8,
-          children: [
-    for (final option in ['Économie', 'Standard', 'Express'])
-      ChoiceChip(
-        label: Text(option),
-        selected: _optionLivraison == option,
-        onSelected: (selectionnee) {
-          if (!selectionnee) return;
-          setState(() {
-            _optionLivraison = option;
-          });
-        },
-      ),
-  ],
-),
+            ),
+            const SizedBox(height: 16),
+            const Text('Option de livraison'),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final option in ['Économie', 'Standard', 'Express'])
+                  ChoiceChip(
+                    label: Text(option),
+                    selected: _optionLivraison == option,
+                    onSelected: (selectionnee) {
+                      if (!selectionnee) return;
+                      setState(() {
+                        _optionLivraison = option;
+                      });
+                    },
+                  ),
+              ],
+            ),
             const SizedBox(height: 24),
             FilledButton(
               onPressed: _validerEnvoi,
-              child: Text(estModification ? 'Enregistrer' : "valider l'expédition"),
+              child: Text(
+                estModification ? 'Enregistrer' : "valider l'expédition",
+              ),
             ),
           ],
         ),

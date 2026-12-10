@@ -58,6 +58,15 @@ class DetailsEnvoiScreen extends StatelessWidget {
             title: const Text('Trajet'),
             subtitle: Text('${envoi.villeDepart} → ${envoi.villeDestination}'),
           ),
+
+          ListTile(
+            title: const Text('Adresse de départ'),
+            subtitle: Text(envoi.adresseDepart ?? 'Non renseignée'),
+          ),
+          ListTile(
+            title: const Text('Adresse de destination'),
+            subtitle: Text(envoi.adresseDestination ?? 'Non renseignée'),
+          ),
           ListTile(title: const Text('Statut'), subtitle: Text(envoi.statut)),
           ListTile(
             title: const Text('Poids'),
