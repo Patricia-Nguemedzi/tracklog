@@ -3,6 +3,7 @@ import 'screens/mes_envois_screen.dart';
 import 'screens/accueil_screen.dart';
 import 'models/envoi.dart';
 import 'screens/notifications_screen.dart';
+import 'screens/profil_screen.dart';
 
 void main() {
   runApp(const TrackLogApp());
@@ -33,6 +34,7 @@ class NavigationTrackLog extends StatefulWidget {
 
 class _NavigationTrackLogState extends State<NavigationTrackLog> {
   int _ongletActif = 0;
+  bool _confirmationsActivees = true;
 
   final List<String> _notifications = [];
   final List<Envoi> _envois = [
@@ -55,7 +57,7 @@ class _NavigationTrackLogState extends State<NavigationTrackLog> {
     return Scaffold(
       body: IndexedStack(
         index: _ongletActif,
-        children: [  
+      children: [
         AccueilScreen(
           envois: _envois,
           onOuvrirNotifications: () {
@@ -67,34 +69,48 @@ class _NavigationTrackLogState extends State<NavigationTrackLog> {
             );
           },
         ),
-          MesEnvoisScreen(
-            envois: _envois,
-            onEnvoiAjoute: (envoi) {
-              setState(() {
-                 _notifications.insert(0, 'Envoi ${envoi.numeroSuivi} ajouté.');
-  });
-},
-            onEnvoisModifies: () {
-              setState(() {});
-      },
+        MesEnvoisScreen(
+          envois: _envois,
+          onEnvoiAjoute: (envoi) {
+            setState(() {
+              if (_confirmationsActivees) {
+                _notifications.insert(0, 'Envoi ${envoi.numeroSuivi} ajouté.');
+              }
+            });
+          },
+          onEnvoisModifies: () {
+            setState(() {});
+          },
+        ),
+        ProfilScreen(
+          confirmationsActivees: _confirmationsActivees,
+          onConfirmationsChangees: (activees) {
+            setState(() {
+              _confirmationsActivees = activees;
+            });
+          },
+        ),
+      ],
     ),
-  ],
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _ongletActif,
-        onDestinationSelected: (index) {
-          setState(() {
-            _ongletActif = index;
-          });
-        },
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home), label: 'Accueil'),
-          NavigationDestination(
-            icon: Icon(Icons.inventory_2_outlined),
-            label: 'Mes envois',
-          ),
-        ],
-      ),
-    );
-  }
+    bottomNavigationBar: NavigationBar(
+      selectedIndex: _ongletActif,
+      onDestinationSelected: (index) {
+        setState(() {
+          _ongletActif = index;
+        });
+      },
+      destinations: const [
+        NavigationDestination(icon: Icon(Icons.home), label: 'Accueil'),
+        NavigationDestination(
+          icon: Icon(Icons.inventory_2_outlined),
+          label: 'Mes envois',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.person_outline),
+          label: 'Profil',
+        ),
+      ],
+    ),
+  );
+}
 }
