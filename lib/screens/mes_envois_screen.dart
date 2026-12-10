@@ -1,32 +1,25 @@
 import 'package:flutter/material.dart';
-
 import '../models/envoi.dart';
 import 'details_envoi_screen.dart';
 import 'nouvel_envoi_screen.dart';
 
 class MesEnvoisScreen extends StatefulWidget {
-  const MesEnvoisScreen({super.key});
+  const MesEnvoisScreen({
+  super.key,
+  required this.envois,
+  required this.onEnvoisModifies,
+});
+
+final List<Envoi> envois;
+final VoidCallback onEnvoisModifies;
 
   @override
   State<MesEnvoisScreen> createState() => _MesEnvoisScreenState();
 }
 
 class _MesEnvoisScreenState extends State<MesEnvoisScreen> {
-  final List<Envoi> envois = [
-    Envoi(
-      numeroSuivi: 'TRL-237-CA',
-      villeDepart: 'Toronto',
-      villeDestination: 'Montréal',
-      statut: 'En transit',
-    ),
-    Envoi(
-      numeroSuivi: 'TRL-198-CA',
-      villeDepart: 'Ottawa',
-      villeDestination: 'Toronto',
-      statut: 'Livré',
-    ),
-  ];
 
+List<Envoi> get envois => widget.envois;
   int _prochainNumero = 238;
 
   Future<void> _ouvrirNouvelEnvoi() async {
@@ -43,6 +36,9 @@ class _MesEnvoisScreenState extends State<MesEnvoisScreen> {
       envois.add(nouvelEnvoi);
       _prochainNumero++;
     });
+
+    widget.onEnvoisModifies();
+
   }
 
   @override
@@ -77,7 +73,10 @@ class _MesEnvoisScreenState extends State<MesEnvoisScreen> {
                       onSupprimer: () {
                         setState(() {
                           envois.remove(envoi);
-                        });
+                         });
+
+                        widget.onEnvoisModifies();
+                       
                       },
                     ),
                   ),
@@ -88,6 +87,9 @@ class _MesEnvoisScreenState extends State<MesEnvoisScreen> {
                 setState(() {
                   envois[index] = envoiModifie;
                 });
+
+                widget.onEnvoisModifies();
+                
               },
             ),
           );

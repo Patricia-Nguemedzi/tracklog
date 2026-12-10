@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'screens/mes_envois_screen.dart';
 import 'screens/accueil_screen.dart';
+import 'models/envoi.dart';
 
 void main() {
   runApp(const TrackLogApp());
@@ -32,15 +33,35 @@ class NavigationTrackLog extends StatefulWidget {
 class _NavigationTrackLogState extends State<NavigationTrackLog> {
   int _ongletActif = 0;
 
+  final List<Envoi> _envois = [
+    Envoi(
+      numeroSuivi: 'TRL-237-CA',
+      villeDepart: 'Toronto',
+      villeDestination: 'Montréal',
+      statut: 'En transit',
+    ),
+    Envoi(
+      numeroSuivi: 'TRL-198-CA',
+      villeDepart: 'Ottawa',
+      villeDestination: 'Toronto',
+      statut: 'Livré',
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: IndexedStack(
         index: _ongletActif,
-        children: const [
-          AccueilScreen(),
-          MesEnvoisScreen(),
-        ],
+        children: [
+          AccueilScreen(envois: _envois),
+          MesEnvoisScreen(
+            envois: _envois,
+            onEnvoisModifies: () {
+              setState(() {});
+      },
+    ),
+  ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _ongletActif,
