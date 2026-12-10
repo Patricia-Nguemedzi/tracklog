@@ -21,6 +21,19 @@ class _NouvelEnvoiScreenState extends State<NouvelEnvoiScreen> {
   String _villeDepart = '';
   String _villeDestination = '';
 
+  double? _poidsKg;
+  String _optionLivraison = 'Standard';
+
+  @override
+  void initState() {
+    super.initState();
+  _optionLivraison = widget.envoiInitial?.optionLivraison ?? 'Standard';
+}
+
+double? _lirePoids(String? valeur) {
+  return double.tryParse((valeur ?? '').trim().replaceAll(',', '.'));
+}
+
   String? _validerVille(String? valeur) {
     if (valeur == null || valeur.trim().isEmpty) {
       return 'Saisis une ville.';
@@ -39,6 +52,8 @@ class _NouvelEnvoiScreenState extends State<NouvelEnvoiScreen> {
         villeDepart: _villeDepart,
         villeDestination: _villeDestination,
         statut: widget.envoiInitial?.statut ?? 'Expédié',
+        poidsKg: _poidsKg,
+        optionLivraison: _optionLivraison,
       ),
     );
   }
@@ -72,6 +87,39 @@ class _NouvelEnvoiScreenState extends State<NouvelEnvoiScreen> {
               validator: _validerVille,
               onSaved: (valeur) => _villeDestination = valeur!.trim(),
             ),
+
+            const SizedBox(height: 16),
+            TextFormField(
+              initialValue: widget.envoiInitial?.poidsKg?.toString(),
+              decoration: const InputDecoration(labelText: 'Poids (kg)'),
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              validator: (valeur) {
+                final poids = _lirePoids(valeur);
+                if (poids == null || !poids.isFinite || poids <= 0) {
+                  return 'Saisis un poids supérieur à 0.';
+                }
+                return null;
+              },
+              onSaved: (valeur) => _poidsKg = _lirePoids(valeur),
+      ),
+      const SizedBox(height: 16),
+      const Text('Option de livraison'),
+        Wrap(
+          spacing: 8,
+          children: [
+    for (final option in ['Économie', 'Standard', 'Express'])
+      ChoiceChip(
+        label: Text(option),
+        selected: _optionLivraison == option,
+        onSelected: (selectionnee) {
+          if (!selectionnee) return;
+          setState(() {
+            _optionLivraison = option;
+          });
+        },
+      ),
+  ],
+),
             const SizedBox(height: 24),
             FilledButton(
               onPressed: _validerEnvoi,

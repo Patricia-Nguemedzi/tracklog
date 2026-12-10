@@ -15,6 +15,7 @@ class DetailsEnvoiScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final poidsKg = envoi.poidsKg;
     return Scaffold(
       appBar: AppBar(title: const Text('Détails du colis')),
       body: ListView(
@@ -48,6 +49,18 @@ class DetailsEnvoiScreen extends StatelessWidget {
             subtitle: Text('${envoi.villeDepart} → ${envoi.villeDestination}'),
           ),
           ListTile(title: const Text('Statut'), subtitle: Text(envoi.statut)),
+          ListTile(
+            title: const Text('Poids'),
+            subtitle: Text(
+              poidsKg == null
+                  ? 'Non renseigné'
+                  : '${poidsKg.toString().replaceAll('.', ',')} kg',
+            ),
+          ),
+          ListTile(
+            title: const Text('Option de livraison'),
+            subtitle: Text(envoi.optionLivraison),
+          ),
 
           const SizedBox(height: 16),
           OutlinedButton(
