@@ -101,8 +101,14 @@ class _NavigationTrackLogState extends State<NavigationTrackLog> {
               MaterialPageRoute<void>(
                 builder: (context) =>
                     NotificationsScreen(notifications: _notifications),
+          
               ),
             );
+          },
+          onOuvrirMesEnvois: () {
+            setState(() {
+              _ongletActif = 1;
+            });
           },
         ),
         MesEnvoisScreen(
