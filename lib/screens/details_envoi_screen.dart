@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
+
 import '../models/envoi.dart';
 import 'nouvel_envoi_screen.dart';
 
 class DetailsEnvoiScreen extends StatelessWidget {
-  const DetailsEnvoiScreen({super.key, required this.envoi});
+  const DetailsEnvoiScreen({
+    super.key,
+    required this.envoi,
+    required this.onSupprimer,
+  });
 
   final Envoi envoi;
+  final VoidCallback onSupprimer;
 
   @override
   Widget build(BuildContext context) {
@@ -18,34 +24,60 @@ class DetailsEnvoiScreen extends StatelessWidget {
             title: const Text('Numéro de suivi'),
             subtitle: Text(envoi.numeroSuivi),
           ),
- 
-  const SizedBox(height: 16),
-FilledButton(
-  onPressed: () async {
-    final envoiModifie = await Navigator.of(context).push<Envoi>(
-      MaterialPageRoute<Envoi>(
-        builder: (context) => NouvelEnvoiScreen(
-          numeroSuivi: envoi.numeroSuivi,
-          envoiInitial: envoi,
-        ),
-      ),
-    );
 
-    if (!context.mounted || envoiModifie == null) return;
-    Navigator.of(context).pop(envoiModifie);
-  },
-  child: const Text('Modifier l’envoi'),
-),  
- 
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: () async {
+              final envoiModifie = await Navigator.of(context).push<Envoi>(
+                MaterialPageRoute<Envoi>(
+                  builder: (context) => NouvelEnvoiScreen(
+                    numeroSuivi: envoi.numeroSuivi,
+                    envoiInitial: envoi,
+                  ),
+                ),
+              );
+
+              if (!context.mounted || envoiModifie == null) return;
+              Navigator.of(context).pop(envoiModifie);
+            },
+            child: const Text('Modifier l’envoi'),
+          ),
+
           ListTile(
             title: const Text('Trajet'),
-            subtitle: Text(
-              '${envoi.villeDepart} → ${envoi.villeDestination}',
-            ),
+            subtitle: Text('${envoi.villeDepart} → ${envoi.villeDestination}'),
           ),
-          ListTile(
-            title: const Text('Statut'),
-            subtitle: Text(envoi.statut),
+          ListTile(title: const Text('Statut'), subtitle: Text(envoi.statut)),
+
+          const SizedBox(height: 16),
+          OutlinedButton(
+            onPressed: () async {
+              final confirmation = await showDialog<bool>(
+                context: context,
+                builder: (dialogContext) => AlertDialog(
+                  title: const Text('Supprimer cet envoi ?'),
+                  content: Text(
+                    'Le colis ${envoi.numeroSuivi} sera retiré de la liste.',
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.of(dialogContext).pop(false),
+                      child: const Text('Annuler'),
+                    ),
+                    FilledButton(
+                      onPressed: () => Navigator.of(dialogContext).pop(true),
+                      child: const Text('Supprimer'),
+                    ),
+                  ],
+                ),
+              );
+
+              if (!context.mounted || confirmation != true) return;
+
+              onSupprimer();
+              Navigator.of(context).pop();
+            },
+            child: const Text('Supprimer l’envoi'),
           ),
         ],
       ),

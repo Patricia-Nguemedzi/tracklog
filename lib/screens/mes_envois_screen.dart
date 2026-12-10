@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
+
 import '../models/envoi.dart';
 import 'details_envoi_screen.dart';
 import 'nouvel_envoi_screen.dart';
 
 class MesEnvoisScreen extends StatefulWidget {
   const MesEnvoisScreen({super.key});
-  
+
   @override
   State<MesEnvoisScreen> createState() => _MesEnvoisScreenState();
 }
 
 class _MesEnvoisScreenState extends State<MesEnvoisScreen> {
   final List<Envoi> envois = [
-  
     Envoi(
       numeroSuivi: 'TRL-237-CA',
       villeDepart: 'Toronto',
@@ -27,35 +27,33 @@ class _MesEnvoisScreenState extends State<MesEnvoisScreen> {
     ),
   ];
 
-int _prochainNumero = 238;
+  int _prochainNumero = 238;
 
-Future<void> _ouvrirNouvelEnvoi() async {
-  final nouvelEnvoi = await Navigator.of(context).push<Envoi>(
-    MaterialPageRoute<Envoi>(
-      builder: (context) => NouvelEnvoiScreen(
-        numeroSuivi: 'TRL-$_prochainNumero-CA',
+  Future<void> _ouvrirNouvelEnvoi() async {
+    final nouvelEnvoi = await Navigator.of(context).push<Envoi>(
+      MaterialPageRoute<Envoi>(
+        builder: (context) =>
+            NouvelEnvoiScreen(numeroSuivi: 'TRL-$_prochainNumero-CA'),
       ),
-    ),
-  );
+    );
 
-  if (!mounted || nouvelEnvoi == null) return;
+    if (!mounted || nouvelEnvoi == null) return;
 
-  setState(() {
-    envois.add(nouvelEnvoi);
-    _prochainNumero++;
-  });
-}
-
+    setState(() {
+      envois.add(nouvelEnvoi);
+      _prochainNumero++;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Mes envois')),
       floatingActionButton: FloatingActionButton(
-      onPressed: _ouvrirNouvelEnvoi,
-      tooltip: 'Nouvel envoi',
-      child: const Icon(Icons.add),
-),
+        onPressed: _ouvrirNouvelEnvoi,
+        tooltip: 'Nouvel envoi',
+        child: const Icon(Icons.add),
+      ),
       body: ListView.builder(
         itemCount: envois.length,
         itemBuilder: (context, index) {
@@ -72,18 +70,25 @@ Future<void> _ouvrirNouvelEnvoi() async {
               ),
               isThreeLine: true,
               onTap: () async {
-  final envoiModifie = await Navigator.of(context).push<Envoi>(
-    MaterialPageRoute<Envoi>(
-      builder: (context) => DetailsEnvoiScreen(envoi: envoi),
-    ),
-  );
+                final envoiModifie = await Navigator.of(context).push<Envoi>(
+                  MaterialPageRoute<Envoi>(
+                    builder: (context) => DetailsEnvoiScreen(
+                      envoi: envoi,
+                      onSupprimer: () {
+                        setState(() {
+                          envois.remove(envoi);
+                        });
+                      },
+                    ),
+                  ),
+                );
 
-  if (!mounted || envoiModifie == null) return;
+                if (!mounted || envoiModifie == null) return;
 
-  setState(() {
-    envois[index] = envoiModifie;
-  });
-},
+                setState(() {
+                  envois[index] = envoiModifie;
+                });
+              },
             ),
           );
         },
