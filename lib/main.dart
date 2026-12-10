@@ -6,6 +6,7 @@ import 'screens/notifications_screen.dart';
 import 'screens/profil_screen.dart';
 import 'screens/details_envoi_screen.dart';
 import 'screens/scanner_screen.dart';
+import 'theme/app_theme.dart';
 
 void main() {
   runApp(const TrackLogApp());
@@ -19,9 +20,7 @@ class TrackLogApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'tracklog',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
-      ),
+      theme: construireTheme(),
       home: const NavigationTrackLog(),
     );
   }
