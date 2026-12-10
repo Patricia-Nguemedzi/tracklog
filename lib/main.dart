@@ -4,6 +4,8 @@ import 'screens/accueil_screen.dart';
 import 'models/envoi.dart';
 import 'screens/notifications_screen.dart';
 import 'screens/profil_screen.dart';
+import 'screens/details_envoi_screen.dart';
+import 'screens/scanner_screen.dart';
 
 void main() {
   runApp(const TrackLogApp());
@@ -29,6 +31,7 @@ class NavigationTrackLog extends StatefulWidget {
   const NavigationTrackLog({super.key});
 
   @override
+
   State<NavigationTrackLog> createState() => _NavigationTrackLogState();
 }
 
@@ -52,6 +55,38 @@ class _NavigationTrackLogState extends State<NavigationTrackLog> {
     ),
   ];
 
+  Future<void> _ouvrirScanner() async {
+    final envoi = await Navigator.of(context).push<Envoi>(
+      MaterialPageRoute<Envoi>(
+        builder: (context) => ScannerScreen(envois: _envois),
+    ),
+  );
+
+  if (!mounted || envoi == null) return;
+
+  final envoiModifie = await Navigator.of(context).push<Envoi>(
+    MaterialPageRoute<Envoi>(
+      builder: (context) => DetailsEnvoiScreen(
+        envoi: envoi,
+        onSupprimer: () {
+          setState(() {
+            _envois.remove(envoi);
+          });
+        },
+      ),
+    ),
+  );
+
+  if (!mounted || envoiModifie == null) return;
+
+  final index = _envois.indexOf(envoi);
+  if (index == -1) return;
+
+  setState(() {
+    _envois[index] = envoiModifie;
+  });
+}
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -60,6 +95,7 @@ class _NavigationTrackLogState extends State<NavigationTrackLog> {
       children: [
         AccueilScreen(
           envois: _envois,
+          onOuvrirScanner: _ouvrirScanner,
           onOuvrirNotifications: () {
             Navigator.of(context).push<void>(
               MaterialPageRoute<void>(

@@ -6,11 +6,12 @@ class AccueilScreen extends StatelessWidget {
   const AccueilScreen({
   super.key,
   required this.envois,
-  required this.onOuvrirNotifications,
+  required this.onOuvrirNotifications,required this.onOuvrirScanner,
 });
 
 final List<Envoi> envois;
 final VoidCallback onOuvrirNotifications;
+final VoidCallback onOuvrirScanner;
 
   @override
   Widget build(BuildContext context) {
@@ -20,6 +21,11 @@ final VoidCallback onOuvrirNotifications;
   appBar: AppBar(
     title: const Text('TrackLog'),
     actions: [
+      IconButton(
+        onPressed: onOuvrirScanner,
+        tooltip: 'Scanner un colis',
+        icon: const Icon(Icons.qr_code_scanner),
+      ),
       IconButton(
         onPressed: onOuvrirNotifications,
         tooltip: 'Notifications',
