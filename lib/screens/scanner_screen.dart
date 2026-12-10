@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/envoi.dart';
+import 'camera_scanner_screen.dart';
 
 class ScannerScreen extends StatefulWidget {
   const ScannerScreen({super.key, required this.envois});
@@ -15,8 +16,10 @@ class _ScannerScreenState extends State<ScannerScreen> {
   String _code = '';
   String? _erreur;
 
-  void _rechercher() {
-    final code = _code.trim().toUpperCase();
+  void _rechercher() => _rechercherCode(_code);
+
+  void _rechercherCode(String valeur) {
+    final code = valeur.trim().toUpperCase();
 
     for (final envoi in widget.envois) {
       if (envoi.numeroSuivi.toUpperCase() == code) {
@@ -30,6 +33,17 @@ class _ScannerScreenState extends State<ScannerScreen> {
           ? 'Saisis un numéro de suivi.'
           : 'Aucun colis ne correspond à ce numéro.';
     });
+  }
+
+  Future<void> _ouvrirCamera() async {
+    final code = await Navigator.of(context).push<String>(
+      MaterialPageRoute<String>(
+        builder: (context) => const CameraScannerScreen(),
+      ),
+    );
+
+    if (!mounted || code == null) return;
+    _rechercherCode(code);
   }
 
   @override
@@ -59,6 +73,12 @@ class _ScannerScreenState extends State<ScannerScreen> {
           FilledButton(
             onPressed: _rechercher,
             child: const Text('Rechercher le colis'),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: _ouvrirCamera,
+            icon: const Icon(Icons.qr_code_scanner),
+            label: const Text('Ouvrir la caméra'),
           ),
         ],
       ),
