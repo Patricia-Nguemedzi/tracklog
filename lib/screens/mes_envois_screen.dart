@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/envoi.dart';
 import 'details_envoi_screen.dart';
 import 'nouvel_envoi_screen.dart';
+import '../widgets/pastille_statut.dart';
 
 class MesEnvoisScreen extends StatefulWidget {
   const MesEnvoisScreen({
@@ -82,21 +83,6 @@ class _MesEnvoisScreenState extends State<MesEnvoisScreen> {
               itemCount: envoisAffiches.length,
               itemBuilder: (context, index) {
                 final envoi = envoisAffiches[index];
-                final (fondStatut, texteStatut) = switch (envoi.statut) {
-                  'Expédié' => (
-                    const Color(0xFFEDE9FE),
-                    const Color(0xFF4C1D95),
-                  ),
-                  'En transit' => (
-                    const Color(0xFFFEF3C7),
-                    const Color(0xFF78350F),
-                  ),
-                  'Livré' => (const Color(0xFFDCFCE7), const Color(0xFF14532D)),
-                  _ => (
-                    const Color.fromRGBO(243, 244, 246, 1),
-                    const Color(0xFF374151),
-                  ),
-                };
 
                 return Card(
                   margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -111,23 +97,7 @@ class _MesEnvoisScreenState extends State<MesEnvoisScreen> {
                           '${envoi.villeDepart} → ${envoi.villeDestination}',
                         ),
                         const SizedBox(height: 4),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: fondStatut,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            envoi.statut,
-                            style: TextStyle(
-                              color: texteStatut,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
+                        PastilleStatut(statut: envoi.statut),
                       ],
                     ),
                     onTap: () async {
