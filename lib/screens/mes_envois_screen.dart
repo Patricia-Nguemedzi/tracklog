@@ -71,13 +71,19 @@ Future<void> _ouvrirNouvelEnvoi() async {
                 '${envoi.statut}',
               ),
               isThreeLine: true,
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (context) => DetailsEnvoiScreen(envoi: envoi),
-                  ),
-                );
-              },
+              onTap: () async {
+  final envoiModifie = await Navigator.of(context).push<Envoi>(
+    MaterialPageRoute<Envoi>(
+      builder: (context) => DetailsEnvoiScreen(envoi: envoi),
+    ),
+  );
+
+  if (!mounted || envoiModifie == null) return;
+
+  setState(() {
+    envois[index] = envoiModifie;
+  });
+},
             ),
           );
         },

@@ -3,9 +3,14 @@ import 'package:flutter/material.dart';
 import '../models/envoi.dart';
 
 class NouvelEnvoiScreen extends StatefulWidget {
-  const NouvelEnvoiScreen({super.key, required this.numeroSuivi});
+  const NouvelEnvoiScreen({
+    super.key, 
+    required this.numeroSuivi,
+    this.envoiInitial,
+    });
 
   final String numeroSuivi;
+  final Envoi? envoiInitial;
 
   @override
   State<NouvelEnvoiScreen> createState() => _NouvelEnvoiScreenState();
@@ -33,27 +38,34 @@ class _NouvelEnvoiScreenState extends State<NouvelEnvoiScreen> {
         numeroSuivi: widget.numeroSuivi,
         villeDepart: _villeDepart,
         villeDestination: _villeDestination,
-        statut: 'Expédié',
+        statut: widget.envoiInitial?.statut ?? 'Expédié',
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final estModification = widget.envoiInitial != null;
     return Scaffold(
-      appBar: AppBar(title: const Text('Nouvel envoi')),
+      appBar: AppBar(
+        title: Text(
+          estModification ? 'Modifier l\'envoi' : 'Nouvel envoi',
+        ),
+      ),
       body: Form(
         key: _formKey,
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
             TextFormField(
+              initialValue: widget.envoiInitial?.villeDepart,
               decoration: const InputDecoration(labelText: 'Ville de départ'),
               validator: _validerVille,
               onSaved: (valeur) => _villeDepart = valeur!.trim(),
             ),
             const SizedBox(height: 16),
             TextFormField(
+              initialValue: widget.envoiInitial?.villeDestination,
               decoration: const InputDecoration(
                 labelText: 'Ville de destination',
               ),
@@ -63,7 +75,7 @@ class _NouvelEnvoiScreenState extends State<NouvelEnvoiScreen> {
             const SizedBox(height: 24),
             FilledButton(
               onPressed: _validerEnvoi,
-              child: const Text("Valider l'expédition"),
+              child: Text(estModification ? 'Enregistrer' : "valider l'expédition"),
             ),
           ],
         ),
