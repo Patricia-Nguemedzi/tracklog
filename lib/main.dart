@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'screens/mes_envois_screen.dart';
 import 'screens/accueil_screen.dart';
 import 'models/envoi.dart';
+import 'screens/notifications_screen.dart';
 
 void main() {
   runApp(const TrackLogApp());
@@ -33,6 +34,7 @@ class NavigationTrackLog extends StatefulWidget {
 class _NavigationTrackLogState extends State<NavigationTrackLog> {
   int _ongletActif = 0;
 
+  final List<String> _notifications = [];
   final List<Envoi> _envois = [
     Envoi(
       numeroSuivi: 'TRL-237-CA',
@@ -53,10 +55,25 @@ class _NavigationTrackLogState extends State<NavigationTrackLog> {
     return Scaffold(
       body: IndexedStack(
         index: _ongletActif,
-        children: [
-          AccueilScreen(envois: _envois),
+        children: [  
+        AccueilScreen(
+          envois: _envois,
+          onOuvrirNotifications: () {
+            Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(
+                builder: (context) =>
+                    NotificationsScreen(notifications: _notifications),
+              ),
+            );
+          },
+        ),
           MesEnvoisScreen(
             envois: _envois,
+            onEnvoiAjoute: (envoi) {
+              setState(() {
+                 _notifications.insert(0, 'Envoi ${envoi.numeroSuivi} ajouté.');
+  });
+},
             onEnvoisModifies: () {
               setState(() {});
       },

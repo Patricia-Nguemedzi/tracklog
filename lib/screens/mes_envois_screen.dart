@@ -8,10 +8,12 @@ class MesEnvoisScreen extends StatefulWidget {
   super.key,
   required this.envois,
   required this.onEnvoisModifies,
+  required this.onEnvoiAjoute,
 });
 
 final List<Envoi> envois;
 final VoidCallback onEnvoisModifies;
+final ValueChanged<Envoi> onEnvoiAjoute;
 
   @override
   State<MesEnvoisScreen> createState() => _MesEnvoisScreenState();
@@ -37,7 +39,7 @@ List<Envoi> get envois => widget.envois;
       _prochainNumero++;
     });
 
-    widget.onEnvoisModifies();
+    widget.onEnvoiAjoute(nouvelEnvoi);
 
   }
 
