@@ -46,12 +46,25 @@ class _NavigationTrackLogState extends State<NavigationTrackLog> {
       villeDepart: 'Toronto',
       villeDestination: 'Montréal',
       statut: 'En transit',
+      expediteur: 'Camille Roy',
+      destinataire: 'Alex Martin',
+      adresseDepart: '100 rue du Colis',
+      adresseDestination: '200 avenue du Transit',
+      poidsKg: 2.5,
+      optionLivraison: 'Express',
     ),
+
     Envoi(
       numeroSuivi: 'TRL-198-CA',
       villeDepart: 'Ottawa',
       villeDestination: 'Toronto',
       statut: 'Livré',
+      expediteur: 'Samira Diallo',
+    destinataire: 'Julien Morin',
+    adresseDepart: '300 rue du Départ',
+    adresseDestination: '400 avenue des Envois',
+    poidsKg: 1.2,
+    optionLivraison: 'Standard',
     ),
   ];
 
