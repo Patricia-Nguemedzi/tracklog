@@ -21,6 +21,7 @@ class DetailsEnvoiScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+
           ListTile(
             title: const Text('Numéro de suivi'),
             subtitle: Text(envoi.numeroSuivi),
@@ -42,6 +43,15 @@ class DetailsEnvoiScreen extends StatelessWidget {
               Navigator.of(context).pop(envoiModifie);
             },
             child: const Text('Modifier l’envoi'),
+          ),
+
+          ListTile(
+            title: const Text('Expéditeur'),
+            subtitle: Text(envoi.expediteur ?? 'Non renseigné'),
+          ),
+          ListTile(
+            title: const Text('Destinataire'),
+            subtitle: Text(envoi.destinataire ?? 'Non renseigné'),
           ),
 
           ListTile(

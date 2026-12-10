@@ -20,6 +20,15 @@ class _NouvelEnvoiScreenState extends State<NouvelEnvoiScreen> {
   final _formKey = GlobalKey<FormState>();
   String _villeDepart = '';
   String _villeDestination = '';
+  String _expediteur = '';
+  String _destinataire = '';
+
+  String? _validerNom(String? valeur) {
+    if (valeur == null || valeur.trim().isEmpty) {
+      return 'Saisis un nom.';
+  }
+  return null;
+}
 
   double? _poidsKg;
   String _optionLivraison = 'Standard';
@@ -54,6 +63,8 @@ double? _lirePoids(String? valeur) {
         statut: widget.envoiInitial?.statut ?? 'Expédié',
         poidsKg: _poidsKg,
         optionLivraison: _optionLivraison,
+        expediteur: _expediteur,
+        destinataire: _destinataire,
       ),
     );
   }
@@ -72,6 +83,22 @@ double? _lirePoids(String? valeur) {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+
+            TextFormField(
+              initialValue: widget.envoiInitial?.expediteur,
+              decoration: const InputDecoration(labelText: 'Expéditeur'),
+              validator: _validerNom,
+              onSaved: (valeur) => _expediteur = valeur!.trim(),
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              initialValue: widget.envoiInitial?.destinataire,
+              decoration: const InputDecoration(labelText: 'Destinataire'),
+              validator: _validerNom,
+              onSaved: (valeur) => _destinataire = valeur!.trim(),
+            ),
+            const SizedBox(height: 16),
+
             TextFormField(
               initialValue: widget.envoiInitial?.villeDepart,
               decoration: const InputDecoration(labelText: 'Ville de départ'),

@@ -6,6 +6,8 @@ class Envoi {
     required this.statut,
     this.poidsKg,
     this.optionLivraison = 'Standard',
+    this.expediteur,
+    this.destinataire,
   });
 
   final String numeroSuivi;
@@ -14,4 +16,6 @@ class Envoi {
   final String statut;
   final double? poidsKg;
   final String optionLivraison;
+  final String? expediteur;
+  final String? destinataire;
 }
