@@ -16,6 +16,8 @@ class DetailsEnvoiScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final poidsKg = envoi.poidsKg;
+    const etapes = ['Expédié', 'En transit', 'Livré'];
+    final indexStatut = etapes.indexOf(envoi.statut);
     return Scaffold(
       appBar: AppBar(title: const Text('Détails du colis')),
       body: ListView(
@@ -76,6 +78,31 @@ class DetailsEnvoiScreen extends StatelessWidget {
                   : '${poidsKg.toString().replaceAll('.', ',')} kg',
             ),
           ),
+
+          const SizedBox(height: 16),
+          Text(
+            'Étapes de suivi',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          for (var index = 0; index < etapes.length; index++)
+            ListTile(
+              leading: Icon(
+                index < indexStatut
+                    ? Icons.check_circle_outline
+                    : index == indexStatut
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
+              ),
+              title: Text(etapes[index]),
+              subtitle: Text(
+                index < indexStatut
+                    ? 'Terminée'
+                    : index == indexStatut
+                        ? 'Statut actuel'
+                        : 'À venir',
+              ),
+            ),
+
           ListTile(
             title: const Text('Option de livraison'),
             subtitle: Text(envoi.optionLivraison),
