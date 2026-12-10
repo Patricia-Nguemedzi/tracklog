@@ -21,6 +21,7 @@ final ValueChanged<Envoi> onEnvoiAjoute;
 
 class _MesEnvoisScreenState extends State<MesEnvoisScreen> {
 
+String _filtreStatut = 'Tous';
 List<Envoi> get envois => widget.envois;
   int _prochainNumero = 238;
 
@@ -45,6 +46,9 @@ List<Envoi> get envois => widget.envois;
 
   @override
   Widget build(BuildContext context) {
+  final envoisAffiches = _filtreStatut == 'Tous'
+    ? envois
+    : envois.where((envoi) => envoi.statut == _filtreStatut).toList();
     return Scaffold(
       appBar: AppBar(title: const Text('Mes envois')),
       floatingActionButton: FloatingActionButton(
@@ -52,10 +56,33 @@ List<Envoi> get envois => widget.envois;
         tooltip: 'Nouvel envoi',
         child: const Icon(Icons.add),
       ),
-      body: ListView.builder(
-        itemCount: envois.length,
+      body: Column(
+  children: [
+    SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Wrap(
+        spacing: 8,
+        children: [
+          for (final statut in ['Tous', 'Expédié', 'En transit', 'Livré'])
+            ChoiceChip(
+              label: Text(statut),
+              selected: _filtreStatut == statut,
+              onSelected: (selectionne) {
+                if (!selectionne) return;
+                setState(() {
+                  _filtreStatut = statut;
+                });
+              },
+            ),
+        ],
+      ),
+    ),
+    Expanded(
+      child: ListView.builder(
+        itemCount: envoisAffiches.length,
         itemBuilder: (context, index) {
-          final envoi = envois[index];
+          final envoi = envoisAffiches[index];
 
           return Card(
             margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -83,20 +110,23 @@ List<Envoi> get envois => widget.envois;
                     ),
                   ),
                 );
-
                 if (!mounted || envoiModifie == null) return;
 
-                setState(() {
-                  envois[index] = envoiModifie;
-                });
+                final indexEnvoi = envois.indexOf(envoi);
+                if (indexEnvoi == -1) return;
 
-                widget.onEnvoisModifies();
-                
+                setState(() {
+                  envois[indexEnvoi] = envoiModifie;
+});
+widget.onEnvoisModifies();
               },
             ),
           );
-        },
+           },
       ),
+    ),
+  ],
+),
     );
   }
 }
