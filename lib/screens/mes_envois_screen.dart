@@ -4,6 +4,8 @@ import '../models/envoi.dart';
 import 'details_envoi_screen.dart';
 import 'nouvel_envoi_screen.dart';
 import '../widgets/pastille_statut.dart';
+import '../theme/app_theme.dart';
+import '../widgets/puce_filtre.dart';
 
 class MesEnvoisScreen extends StatefulWidget {
   const MesEnvoisScreen({
@@ -58,24 +60,34 @@ class _MesEnvoisScreenState extends State<MesEnvoisScreen> {
       ),
       body: Column(
         children: [
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Wrap(
-              spacing: 8,
-              children: [
-                for (final statut in ['Tous', 'Expédié', 'En transit', 'Livré'])
-                  ChoiceChip(
-                    label: Text(statut),
-                    selected: _filtreStatut == statut,
-                    onSelected: (selectionne) {
-                      if (!selectionne) return;
-                      setState(() {
-                        _filtreStatut = statut;
-                      });
-                    },
-                  ),
-              ],
+          Container(
+            width: double.infinity,
+            color: CouleursTrackLog.violet,
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final statut in [
+                    'Tous',
+                    'Expédié',
+                    'En transit',
+                    'Livré',
+                  ])
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: PuceFiltre(
+                        libelle: statut,
+                        selectionne: _filtreStatut == statut,
+                        onTap: () {
+                          setState(() {
+                            _filtreStatut = statut;
+                          });
+                        },
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
           Expanded(
@@ -87,7 +99,11 @@ class _MesEnvoisScreenState extends State<MesEnvoisScreen> {
                 return Card(
                   margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                   child: ListTile(
-                    leading: const Icon(Icons.inventory_2_outlined),
+                    leading: const Icon(
+                      Icons.inventory_2_outlined,
+                      color: CouleursTrackLog.violet,
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
                     title: Text(envoi.numeroSuivi),
                     subtitle: Column(
                       mainAxisSize: MainAxisSize.min,
