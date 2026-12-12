@@ -4,6 +4,7 @@ import '../models/envoi.dart';
 import 'nouvel_envoi_screen.dart';
 import '../widgets/pastille_statut.dart';
 import '../theme/app_theme.dart';
+import '../utils/format_date.dart';
 
 class DetailsEnvoiScreen extends StatelessWidget {
   const DetailsEnvoiScreen({
@@ -14,6 +15,21 @@ class DetailsEnvoiScreen extends StatelessWidget {
 
   final Envoi envoi;
   final VoidCallback onSupprimer;
+
+  /// Texte affiché sous une étape de la chronologie.
+  String _sousTitreEtape(int index, int indexStatut, bool estDerniere) {
+    final date = envoi.dateLivraison;
+
+    if (index < indexStatut) return 'Terminée';
+    if (index == indexStatut) {
+      return estDerniere && date != null
+          ? 'Livré le ${formaterDateHeure(date)}'
+          : 'Statut actuel';
+    }
+    return estDerniere && date != null
+        ? 'Estimé · ${formaterDateHeure(date)}'
+        : 'À venir';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -149,29 +165,38 @@ class DetailsEnvoiScreen extends StatelessWidget {
           ),
 
           const SizedBox(height: 16),
+          const SizedBox(height: 20),
           Text(
-            'Étapes de suivi',
+            'Chronologie des étapes',
             style: Theme.of(context).textTheme.titleMedium,
           ),
-          for (var index = 0; index < etapes.length; index++)
-            ListTile(
-              leading: Icon(
-                index < indexStatut
-                    ? Icons.check_circle_outline
-                    : index == indexStatut
-                    ? Icons.radio_button_checked
-                    : Icons.radio_button_unchecked,
-              ),
-              title: Text(etapes[index]),
-              subtitle: Text(
-                index < indexStatut
-                    ? 'Terminée'
-                    : index == indexStatut
-                    ? 'Statut actuel'
-                    : 'À venir',
-              ),
+          const SizedBox(height: 8),
+          Card(
+            margin: EdgeInsets.zero,
+            child: Column(
+              children: [
+                for (var index = 0; index < etapes.length; index++)
+                  ListTile(
+                    leading: Icon(
+                      index <= indexStatut
+                          ? Icons.check_circle
+                          : Icons.radio_button_unchecked,
+                      color: index <= indexStatut
+                          ? CouleursTrackLog.orange
+                          : Colors.black26,
+                    ),
+                    title: Text(etapes[index]),
+                    subtitle: Text(
+                      _sousTitreEtape(
+                        index,
+                        indexStatut,
+                        index == etapes.length - 1,
+                      ),
+                    ),
+                  ),
+              ],
             ),
-
+          ),
           const SizedBox(height: 16),
           OutlinedButton(
             onPressed: () async {
