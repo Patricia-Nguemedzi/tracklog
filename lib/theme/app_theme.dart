@@ -23,5 +23,29 @@ ThemeData construireTheme() {
       elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      indicatorColor: CouleursTrackLog.fondEcran,
+      elevation: 3,
+      iconTheme: WidgetStateProperty.resolveWith((etats) {
+        return IconThemeData(
+          color: etats.contains(WidgetState.selected)
+              ? CouleursTrackLog.violet
+              : Colors.black45,
+        );
+      }),
+      labelTextStyle: WidgetStateProperty.resolveWith((etats) {
+        return TextStyle(
+          fontSize: 12,
+          fontWeight: etats.contains(WidgetState.selected)
+              ? FontWeight.w600
+              : FontWeight.normal,
+          color: etats.contains(WidgetState.selected)
+              ? CouleursTrackLog.violet
+              : Colors.black54,
+        );
+      }),
+    ),
   );
 }

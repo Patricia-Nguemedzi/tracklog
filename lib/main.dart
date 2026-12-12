@@ -195,7 +195,7 @@ class _NavigationTrackLogState extends State<NavigationTrackLog> {
           });
         },
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.home), label: 'Accueil'),
+          NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Accueil'),
           NavigationDestination(
             icon: Icon(Icons.inventory_2_outlined),
             label: 'Mes envois',
