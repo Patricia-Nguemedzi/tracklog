@@ -6,6 +6,7 @@ import 'nouvel_envoi_screen.dart';
 import '../widgets/pastille_statut.dart';
 import '../theme/app_theme.dart';
 import '../widgets/puce_filtre.dart';
+import '../utils/format_date.dart';
 
 class MesEnvoisScreen extends StatefulWidget {
   const MesEnvoisScreen({
@@ -112,6 +113,17 @@ class _MesEnvoisScreenState extends State<MesEnvoisScreen> {
                         Text(
                           '${envoi.villeDepart} → ${envoi.villeDestination}',
                         ),
+                        if (envoi.dateLivraison != null)
+                          Text(
+                            envoi.statut == 'Livré'
+                                ? 'Livré le ${formaterDateHeure(envoi.dateLivraison!)}'
+                                : 'Livraison estimée : ${formaterDateHeure(envoi.dateLivraison!)}',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Colors.black54,
+                            ),
+                          ),
+
                         const SizedBox(height: 4),
                         PastilleStatut(statut: envoi.statut),
                       ],

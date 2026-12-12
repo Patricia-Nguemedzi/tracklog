@@ -51,6 +51,7 @@ class _NavigationTrackLogState extends State<NavigationTrackLog> {
       adresseDestination: '200 avenue du Transit',
       poidsKg: 2.5,
       optionLivraison: 'Express',
+      dateLivraison: DateTime(2026, 12, 12, 18, 30),
     ),
 
     Envoi(
@@ -64,6 +65,7 @@ class _NavigationTrackLogState extends State<NavigationTrackLog> {
     adresseDestination: '400 avenue des Envois',
     poidsKg: 1.2,
     optionLivraison: 'Standard',
+    dateLivraison: DateTime(2026, 12, 9, 16, 45),
     ),
   ];
 

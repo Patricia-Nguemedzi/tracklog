@@ -76,6 +76,7 @@ class _NouvelEnvoiScreenState extends State<NouvelEnvoiScreen> {
         destinataire: _destinataire,
         adresseDepart: _adresseDepart,
         adresseDestination: _adresseDestination,
+        dateLivraison: widget.envoiInitial?.dateLivraison,
       ),
     );
   }

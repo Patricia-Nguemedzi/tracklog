@@ -10,6 +10,7 @@ class Envoi {
     this.destinataire,
     this.adresseDepart,
     this.adresseDestination,
+    this.dateLivraison,
   });
 
   final String numeroSuivi;
@@ -22,4 +23,5 @@ class Envoi {
   final String? destinataire;
   final String? adresseDepart;
   final String? adresseDestination;
+  final DateTime? dateLivraison;
 }
