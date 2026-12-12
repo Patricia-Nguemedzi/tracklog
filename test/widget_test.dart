@@ -5,7 +5,7 @@ void main() {
    testWidgets('Mes envois affiche les deux colis', (tester) async {
     await tester.pumpWidget(const TrackLogApp());
 
-    expect(find.text('Bienvenue sur TrackLog'), findsOneWidget);
+    expect(find.text('Patricia Nguemedzi !'), findsOneWidget);
 
     await tester.tap(find.text('Mes envois'));
     await tester.pumpAndSettle();
