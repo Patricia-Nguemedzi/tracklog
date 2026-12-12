@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../models/envoi.dart';
 import '../theme/app_theme.dart';
 import '../utils/format_date.dart';
+import '../widgets/pastille_statut.dart';
+import '../widgets/ligne_progression.dart';
 
 class AccueilScreen extends StatelessWidget {
   const AccueilScreen({
@@ -107,6 +109,11 @@ class AccueilScreen extends StatelessWidget {
                   ],
                 ),
 
+                if (envois.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  _CarteEnvoiRecent(envoi: envois.last),
+                ],
+
                 const SizedBox(height: 24),
                 Text(
                   'Accès rapides',
@@ -183,6 +190,49 @@ class _CarteResume extends StatelessWidget {
               ),
               child: Icon(icone, size: 20, color: CouleursTrackLog.violet),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CarteEnvoiRecent extends StatelessWidget {
+  const _CarteEnvoiRecent({required this.envoi});
+
+  final Envoi envoi;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Envoi le plus récent',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+                PastilleStatut(statut: envoi.statut),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'N° de suivi : #${envoi.numeroSuivi}',
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
+            ),
+            Text(
+              '${envoi.villeDepart} → ${envoi.villeDestination}',
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
+            ),
+            const SizedBox(height: 16),
+            LigneProgression(statut: envoi.statut),
           ],
         ),
       ),
