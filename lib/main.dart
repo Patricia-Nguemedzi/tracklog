@@ -10,6 +10,7 @@ import 'screens/scanner_screen.dart';
 import 'theme/app_theme.dart';
 import 'screens/nouvel_envoi_screen.dart';
 import 'services/envoi_service.dart';
+import 'models/notification_envoi.dart';
 
 void main() {
   runApp(const TrackLogApp());
@@ -40,7 +41,18 @@ class _NavigationTrackLogState extends State<NavigationTrackLog> {
   int _ongletActif = 0;
   bool _confirmationsActivees = true;
 
-  final List<String> _notifications = [];
+  final List<NotificationEnvoi> _notifications = [
+    NotificationEnvoi(
+      message: 'Colis TRL-237-CA pris en charge à Toronto.',
+      date: DateTime.now().subtract(const Duration(days: 1)),
+      lue: true,
+    ),
+    NotificationEnvoi(
+      message: 'Livraison TRL-198-CA effectuée avec succès.',
+      date: DateTime.now().subtract(const Duration(days: 3)),
+      lue: true,
+    ),
+  ];
   final List<Envoi> _envois = [
     Envoi(
       numeroSuivi: 'TRL-237-CA',
@@ -116,7 +128,13 @@ class _NavigationTrackLogState extends State<NavigationTrackLog> {
     setState(() {
       _envois.add(nouvelEnvoi);
       if (_confirmationsActivees) {
-        _notifications.insert(0, 'Envoi ${nouvelEnvoi.numeroSuivi} ajouté.');
+        _notifications.insert(
+          0,
+          NotificationEnvoi(
+            message: 'Envoi ${nouvelEnvoi.numeroSuivi} ajouté.',
+            date: DateTime.now(),
+          ),
+        );
       }
     });
   }
@@ -138,8 +156,7 @@ class _NavigationTrackLogState extends State<NavigationTrackLog> {
                 ),
               );
             },
-          onOuvrirNouvelEnvoi: _ouvrirNouvelEnvoi,
-          
+            onOuvrirNouvelEnvoi: _ouvrirNouvelEnvoi,
           ),
           MesEnvoisScreen(
             envois: _envois,
@@ -148,7 +165,10 @@ class _NavigationTrackLogState extends State<NavigationTrackLog> {
                 if (_confirmationsActivees) {
                   _notifications.insert(
                     0,
-                    'Envoi ${envoi.numeroSuivi} ajouté.',
+                    NotificationEnvoi(
+                      message: 'Envoi ${envoi.numeroSuivi} ajouté.',
+                      date: DateTime.now(),
+                    ),
                   );
                 }
               });
