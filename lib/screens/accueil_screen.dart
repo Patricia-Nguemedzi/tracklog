@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/envoi.dart';
 import '../theme/app_theme.dart';
+import '../utils/format_date.dart';
 
 class AccueilScreen extends StatelessWidget {
   const AccueilScreen({
@@ -22,6 +23,19 @@ class AccueilScreen extends StatelessWidget {
     final enTransit = envois
         .where((envoi) => envoi.statut == 'En transit')
         .length;
+
+    final datesAVenir =
+        envois
+            .where(
+              (envoi) => envoi.statut != 'Livré' && envoi.dateLivraison != null,
+            )
+            .map((envoi) => envoi.dateLivraison!)
+            .toList()
+          ..sort();
+
+    final prochaineLivraison = datesAVenir.isEmpty
+        ? '—'
+        : formaterDateCourte(datesAVenir.first);
 
     return Scaffold(
       body: Column(
@@ -77,21 +91,22 @@ class AccueilScreen extends StatelessWidget {
                   children: [
                     Expanded(
                       child: _CarteResume(
-                        titre: 'Total des envois',
-                        nombre: envois.length,
-                        icone: Icons.inventory_2_outlined,
+                        valeur: enTransit.toString().padLeft(2, '0'),
+                        titre: 'colis en transit',
+                        icone: Icons.local_shipping_outlined,
                       ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: _CarteResume(
-                        titre: 'En transit',
-                        nombre: enTransit,
-                        icone: Icons.local_shipping_outlined,
+                        valeur: prochaineLivraison,
+                        titre: 'prochaine livraison',
+                        icone: Icons.calendar_today_outlined,
                       ),
                     ),
                   ],
                 ),
+
                 const SizedBox(height: 24),
                 Text(
                   'Accès rapides',
@@ -125,30 +140,49 @@ class AccueilScreen extends StatelessWidget {
 
 class _CarteResume extends StatelessWidget {
   const _CarteResume({
+    required this.valeur,
     required this.titre,
-    required this.nombre,
     required this.icone,
   });
 
+  final String valeur;
   final String titre;
-  final int nombre;
   final IconData icone;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
-            Icon(icone, color: theme.colorScheme.primary),
-            const SizedBox(height: 8),
-            Text('$nombre', style: theme.textTheme.headlineSmall),
-            Text(titre),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    valeur,
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    titre,
+                    style: const TextStyle(fontSize: 12, color: Colors.black54),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: CouleursTrackLog.fondEcran,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icone, size: 20, color: CouleursTrackLog.violet),
+            ),
           ],
         ),
       ),
