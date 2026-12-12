@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'screens/mes_envois_screen.dart';
 import 'screens/accueil_screen.dart';
 import 'models/envoi.dart';
@@ -7,6 +8,8 @@ import 'screens/profil_screen.dart';
 import 'screens/details_envoi_screen.dart';
 import 'screens/scanner_screen.dart';
 import 'theme/app_theme.dart';
+import 'screens/nouvel_envoi_screen.dart';
+import 'services/envoi_service.dart';
 
 void main() {
   runApp(const TrackLogApp());
@@ -30,7 +33,6 @@ class NavigationTrackLog extends StatefulWidget {
   const NavigationTrackLog({super.key});
 
   @override
-
   State<NavigationTrackLog> createState() => _NavigationTrackLogState();
 }
 
@@ -60,12 +62,12 @@ class _NavigationTrackLogState extends State<NavigationTrackLog> {
       villeDestination: 'Toronto',
       statut: 'Livré',
       expediteur: 'Samira Diallo',
-    destinataire: 'Julien Morin',
-    adresseDepart: '300 rue du Départ',
-    adresseDestination: '400 avenue des Envois',
-    poidsKg: 1.2,
-    optionLivraison: 'Standard',
-    dateLivraison: DateTime(2026, 12, 9, 16, 45),
+      destinataire: 'Julien Morin',
+      adresseDepart: '300 rue du Départ',
+      adresseDestination: '400 avenue des Envois',
+      poidsKg: 1.2,
+      optionLivraison: 'Standard',
+      dateLivraison: DateTime(2026, 12, 9, 16, 45),
     ),
   ];
 
@@ -73,100 +75,117 @@ class _NavigationTrackLogState extends State<NavigationTrackLog> {
     final envoi = await Navigator.of(context).push<Envoi>(
       MaterialPageRoute<Envoi>(
         builder: (context) => ScannerScreen(envois: _envois),
-    ),
-  );
-
-  if (!mounted || envoi == null) return;
-
-  final envoiModifie = await Navigator.of(context).push<Envoi>(
-    MaterialPageRoute<Envoi>(
-      builder: (context) => DetailsEnvoiScreen(
-        envoi: envoi,
-        onSupprimer: () {
-          setState(() {
-            _envois.remove(envoi);
-          });
-        },
       ),
-    ),
-  );
+    );
 
-  if (!mounted || envoiModifie == null) return;
+    if (!mounted || envoi == null) return;
 
-  final index = _envois.indexOf(envoi);
-  if (index == -1) return;
+    final envoiModifie = await Navigator.of(context).push<Envoi>(
+      MaterialPageRoute<Envoi>(
+        builder: (context) => DetailsEnvoiScreen(
+          envoi: envoi,
+          onSupprimer: () {
+            setState(() {
+              _envois.remove(envoi);
+            });
+          },
+        ),
+      ),
+    );
 
-  setState(() {
-    _envois[index] = envoiModifie;
-  });
-}
+    if (!mounted || envoiModifie == null) return;
+
+    final index = _envois.indexOf(envoi);
+    if (index == -1) return;
+
+    setState(() {
+      _envois[index] = envoiModifie;
+    });
+  }
+
+  Future<void> _ouvrirNouvelEnvoi() async {
+    final nouvelEnvoi = await Navigator.of(context).push<Envoi>(
+      MaterialPageRoute<Envoi>(
+        builder: (context) =>
+            NouvelEnvoiScreen(numeroSuivi: genererNumeroSuivi(_envois)),
+      ),
+    );
+
+    if (!mounted || nouvelEnvoi == null) return;
+
+    setState(() {
+      _envois.add(nouvelEnvoi);
+      if (_confirmationsActivees) {
+        _notifications.insert(0, 'Envoi ${nouvelEnvoi.numeroSuivi} ajouté.');
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: IndexedStack(
         index: _ongletActif,
-      children: [
-        AccueilScreen(
-          envois: _envois,
-          onOuvrirScanner: _ouvrirScanner,
-          onOuvrirNotifications: () {
-            Navigator.of(context).push<void>(
-              MaterialPageRoute<void>(
-                builder: (context) =>
-                    NotificationsScreen(notifications: _notifications),
+        children: [
+          AccueilScreen(
+            envois: _envois,
+            onOuvrirScanner: _ouvrirScanner,
+            onOuvrirNotifications: () {
+              Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(
+                  builder: (context) =>
+                      NotificationsScreen(notifications: _notifications),
+                ),
+              );
+            },
+          onOuvrirNouvelEnvoi: _ouvrirNouvelEnvoi,
           
-              ),
-            );
-          },
-          onOuvrirMesEnvois: () {
-            setState(() {
-              _ongletActif = 1;
-            });
-          },
-        ),
-        MesEnvoisScreen(
-          envois: _envois,
-          onEnvoiAjoute: (envoi) {
-            setState(() {
-              if (_confirmationsActivees) {
-                _notifications.insert(0, 'Envoi ${envoi.numeroSuivi} ajouté.');
-              }
-            });
-          },
-          onEnvoisModifies: () {
-            setState(() {});
-          },
-        ),
-        ProfilScreen(
-          confirmationsActivees: _confirmationsActivees,
-          onConfirmationsChangees: (activees) {
-            setState(() {
-              _confirmationsActivees = activees;
-            });
-          },
-        ),
-      ],
-    ),
-    bottomNavigationBar: NavigationBar(
-      selectedIndex: _ongletActif,
-      onDestinationSelected: (index) {
-        setState(() {
-          _ongletActif = index;
-        });
-      },
-      destinations: const [
-        NavigationDestination(icon: Icon(Icons.home), label: 'Accueil'),
-        NavigationDestination(
-          icon: Icon(Icons.inventory_2_outlined),
-          label: 'Mes envois',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.person_outline),
-          label: 'Profil',
-        ),
-      ],
-    ),
-  );
-}
+          ),
+          MesEnvoisScreen(
+            envois: _envois,
+            onEnvoiAjoute: (envoi) {
+              setState(() {
+                if (_confirmationsActivees) {
+                  _notifications.insert(
+                    0,
+                    'Envoi ${envoi.numeroSuivi} ajouté.',
+                  );
+                }
+              });
+            },
+            onEnvoisModifies: () {
+              setState(() {});
+            },
+          ),
+          ProfilScreen(
+            confirmationsActivees: _confirmationsActivees,
+            onConfirmationsChangees: (activees) {
+              setState(() {
+                _confirmationsActivees = activees;
+              });
+            },
+          ),
+        ],
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _ongletActif,
+        onDestinationSelected: (index) {
+          setState(() {
+            _ongletActif = index;
+          });
+        },
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.home), label: 'Accueil'),
+          NavigationDestination(
+            icon: Icon(Icons.inventory_2_outlined),
+            label: 'Mes envois',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            label: 'Profil',
+          ),
+        ],
+      ),
+    );
+  }
 }

@@ -12,13 +12,13 @@ class AccueilScreen extends StatelessWidget {
     required this.envois,
     required this.onOuvrirNotifications,
     required this.onOuvrirScanner,
-    required this.onOuvrirMesEnvois,
+    required this.onOuvrirNouvelEnvoi,
   });
 
   final List<Envoi> envois;
   final VoidCallback onOuvrirNotifications;
   final VoidCallback onOuvrirScanner;
-  final VoidCallback onOuvrirMesEnvois;
+  final VoidCallback onOuvrirNouvelEnvoi;
 
   @override
   Widget build(BuildContext context) {
@@ -120,19 +120,30 @@ class AccueilScreen extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 8,
+                Row(
                   children: [
-                    FilledButton.icon(
-                      onPressed: onOuvrirMesEnvois,
-                      icon: const Icon(Icons.inventory_2_outlined),
-                      label: const Text('Voir mes envois'),
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: onOuvrirScanner,
+                        icon: const Icon(Icons.qr_code_scanner),
+                        label: const Text('Scanner'),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: CouleursTrackLog.violet,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                        ),
+                      ),
                     ),
-                    OutlinedButton.icon(
-                      onPressed: onOuvrirScanner,
-                      icon: const Icon(Icons.qr_code_scanner),
-                      label: const Text('Scanner un colis'),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: onOuvrirNouvelEnvoi,
+                        icon: const Icon(Icons.add),
+                        label: const Text('Nouvel envoi'),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: const Color(0xFF6D5BE8),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                        ),
+                      ),
                     ),
                   ],
                 ),
