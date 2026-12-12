@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/envoi.dart';
 import 'nouvel_envoi_screen.dart';
+import '../widgets/pastille_statut.dart';
 
 class DetailsEnvoiScreen extends StatelessWidget {
   const DetailsEnvoiScreen({
@@ -19,11 +20,30 @@ class DetailsEnvoiScreen extends StatelessWidget {
     const etapes = ['Expédié', 'En transit', 'Livré'];
     final indexStatut = etapes.indexOf(envoi.statut);
     return Scaffold(
-      appBar: AppBar(title: const Text('Détails du colis')),
+      appBar: AppBar(
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Détails du colis',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            Text(
+              'N° ${envoi.numeroSuivi}',
+              style: const TextStyle(fontSize: 13, color: Colors.white70),
+            ),
+          ],
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: Center(child: PastilleStatut(statut: envoi.statut)),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-
           ListTile(
             title: const Text('Numéro de suivi'),
             subtitle: Text(envoi.numeroSuivi),
@@ -90,16 +110,16 @@ class DetailsEnvoiScreen extends StatelessWidget {
                 index < indexStatut
                     ? Icons.check_circle_outline
                     : index == indexStatut
-                        ? Icons.radio_button_checked
-                        : Icons.radio_button_unchecked,
+                    ? Icons.radio_button_checked
+                    : Icons.radio_button_unchecked,
               ),
               title: Text(etapes[index]),
               subtitle: Text(
                 index < indexStatut
                     ? 'Terminée'
                     : index == indexStatut
-                        ? 'Statut actuel'
-                        : 'À venir',
+                    ? 'Statut actuel'
+                    : 'À venir',
               ),
             ),
 
