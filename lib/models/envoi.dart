@@ -11,6 +11,8 @@ class Envoi {
     this.adresseDepart,
     this.adresseDestination,
     this.dateLivraison,
+    this.typeExpediteur = 'Particulier',
+    this.taille = 'M',
   });
 
   final String numeroSuivi;
@@ -24,4 +26,6 @@ class Envoi {
   final String? adresseDepart;
   final String? adresseDestination;
   final DateTime? dateLivraison;
+  final String typeExpediteur;
+  final String taille;
 }

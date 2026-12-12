@@ -2,6 +2,16 @@ import 'package:flutter/material.dart';
 
 import '../models/envoi.dart';
 
+/// Prix de chaque option de livraison, en dollars.
+const Map<String, double> _prixOptions = {
+  'Économie': 8,
+  'Standard': 12,
+  'Express': 24,
+};
+
+String _formaterPrix(double prix) =>
+    '${prix.toStringAsFixed(2).replaceAll('.', ',')} \$';
+
 class NouvelEnvoiScreen extends StatefulWidget {
   const NouvelEnvoiScreen({
     super.key,
@@ -41,11 +51,15 @@ class _NouvelEnvoiScreenState extends State<NouvelEnvoiScreen> {
 
   double? _poidsKg;
   String _optionLivraison = 'Standard';
+  String _typeExpediteur = 'Particulier';
+  String _taille = 'M';
 
   @override
   void initState() {
     super.initState();
     _optionLivraison = widget.envoiInitial?.optionLivraison ?? 'Standard';
+    _typeExpediteur = widget.envoiInitial?.typeExpediteur ?? 'Particulier';
+    _taille = widget.envoiInitial?.taille ?? 'M';
   }
 
   double? _lirePoids(String? valeur) {
@@ -72,6 +86,8 @@ class _NouvelEnvoiScreenState extends State<NouvelEnvoiScreen> {
         statut: widget.envoiInitial?.statut ?? 'Expédié',
         poidsKg: _poidsKg,
         optionLivraison: _optionLivraison,
+        typeExpediteur: _typeExpediteur,
+        taille: _taille,
         expediteur: _expediteur,
         destinataire: _destinataire,
         adresseDepart: _adresseDepart,
@@ -93,6 +109,24 @@ class _NouvelEnvoiScreenState extends State<NouvelEnvoiScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            const Text("J'expédie en tant que"),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final type in ['Particulier', 'Entreprise'])
+                  ChoiceChip(
+                    label: Text(type),
+                    selected: _typeExpediteur == type,
+                    onSelected: (selectionne) {
+                      if (!selectionne) return;
+                      setState(() {
+                        _typeExpediteur = type;
+                      });
+                    },
+                  ),
+              ],
+            ),
+            const SizedBox(height: 16),
             TextFormField(
               initialValue: widget.envoiInitial?.expediteur,
               decoration: const InputDecoration(labelText: 'Expéditeur'),
@@ -162,13 +196,33 @@ class _NouvelEnvoiScreenState extends State<NouvelEnvoiScreen> {
               onSaved: (valeur) => _poidsKg = _lirePoids(valeur),
             ),
             const SizedBox(height: 16),
+            const SizedBox(height: 16),
+            const Text('Taille'),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final taille in ['S', 'M', 'L'])
+                  ChoiceChip(
+                    label: Text(taille),
+                    selected: _taille == taille,
+                    onSelected: (selectionne) {
+                      if (!selectionne) return;
+                      setState(() {
+                        _taille = taille;
+                      });
+                    },
+                  ),
+              ],
+            ),
             const Text('Option de livraison'),
             Wrap(
               spacing: 8,
               children: [
                 for (final option in ['Économie', 'Standard', 'Express'])
                   ChoiceChip(
-                    label: Text(option),
+                    label: Text(
+                      '$option · ${_formaterPrix(_prixOptions[option]!)}',
+                    ),
                     selected: _optionLivraison == option,
                     onSelected: (selectionnee) {
                       if (!selectionnee) return;
@@ -179,11 +233,19 @@ class _NouvelEnvoiScreenState extends State<NouvelEnvoiScreen> {
                   ),
               ],
             ),
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Text(
+                'Total : ${_formaterPrix(_prixOptions[_optionLivraison] ?? 0)}',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
             const SizedBox(height: 24),
             FilledButton(
               onPressed: _validerEnvoi,
               child: Text(
-                estModification ? 'Enregistrer' : "valider l'expédition",
+                estModification ? 'Enregistrer' : "Valider l'expédition",
               ),
             ),
           ],
