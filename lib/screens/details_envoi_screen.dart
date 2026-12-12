@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/envoi.dart';
 import 'nouvel_envoi_screen.dart';
 import '../widgets/pastille_statut.dart';
+import '../theme/app_theme.dart';
 
 class DetailsEnvoiScreen extends StatelessWidget {
   const DetailsEnvoiScreen({
@@ -43,11 +44,91 @@ class DetailsEnvoiScreen extends StatelessWidget {
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
+
         children: [
-          ListTile(
-            title: const Text('Numéro de suivi'),
-            subtitle: Text(envoi.numeroSuivi),
+          Card(
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.place_outlined,
+                    color: CouleursTrackLog.violet,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      '${envoi.villeDepart} → ${envoi.villeDestination}',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
+          const SizedBox(height: 12),
+          Card(
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: _Info(
+                      titre: 'Expéditeur',
+                      valeur: envoi.expediteur ?? 'Non renseigné',
+                    ),
+                  ),
+                  Expanded(
+                    child: _Info(
+                      titre: 'Destinataire',
+                      valeur: envoi.destinataire ?? 'Non renseigné',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _Info(
+                    titre: 'Adresse de départ',
+                    valeur: envoi.adresseDepart ?? 'Non renseignée',
+                  ),
+                  const SizedBox(height: 12),
+                  _Info(
+                    titre: 'Adresse de destination',
+                    valeur: envoi.adresseDestination ?? 'Non renseignée',
+                  ),
+                  const SizedBox(height: 12),
+                  _Info(
+                    titre: 'Poids',
+                    valeur: poidsKg == null
+                        ? 'Non renseigné'
+                        : '${poidsKg.toString().replaceAll('.', ',')} kg',
+                  ),
+                  const SizedBox(height: 12),
+                  _Info(
+                    titre: 'Option de livraison',
+                    valeur: envoi.optionLivraison,
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          ListTile(),
 
           const SizedBox(height: 16),
           FilledButton(
@@ -65,38 +146,6 @@ class DetailsEnvoiScreen extends StatelessWidget {
               Navigator.of(context).pop(envoiModifie);
             },
             child: const Text('Modifier l’envoi'),
-          ),
-
-          ListTile(
-            title: const Text('Expéditeur'),
-            subtitle: Text(envoi.expediteur ?? 'Non renseigné'),
-          ),
-          ListTile(
-            title: const Text('Destinataire'),
-            subtitle: Text(envoi.destinataire ?? 'Non renseigné'),
-          ),
-
-          ListTile(
-            title: const Text('Trajet'),
-            subtitle: Text('${envoi.villeDepart} → ${envoi.villeDestination}'),
-          ),
-
-          ListTile(
-            title: const Text('Adresse de départ'),
-            subtitle: Text(envoi.adresseDepart ?? 'Non renseignée'),
-          ),
-          ListTile(
-            title: const Text('Adresse de destination'),
-            subtitle: Text(envoi.adresseDestination ?? 'Non renseignée'),
-          ),
-          ListTile(title: const Text('Statut'), subtitle: Text(envoi.statut)),
-          ListTile(
-            title: const Text('Poids'),
-            subtitle: Text(
-              poidsKg == null
-                  ? 'Non renseigné'
-                  : '${poidsKg.toString().replaceAll('.', ',')} kg',
-            ),
           ),
 
           const SizedBox(height: 16),
@@ -122,11 +171,6 @@ class DetailsEnvoiScreen extends StatelessWidget {
                     : 'À venir',
               ),
             ),
-
-          ListTile(
-            title: const Text('Option de livraison'),
-            subtitle: Text(envoi.optionLivraison),
-          ),
 
           const SizedBox(height: 16),
           OutlinedButton(
@@ -160,6 +204,29 @@ class DetailsEnvoiScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Un petit titre gris avec sa valeur en gras en dessous.
+class _Info extends StatelessWidget {
+  const _Info({required this.titre, required this.valeur});
+
+  final String titre;
+  final String valeur;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          titre,
+          style: const TextStyle(fontSize: 12, color: Colors.black54),
+        ),
+        const SizedBox(height: 2),
+        Text(valeur, style: const TextStyle(fontWeight: FontWeight.w600)),
+      ],
     );
   }
 }
