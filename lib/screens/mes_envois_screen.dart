@@ -7,6 +7,7 @@ import '../widgets/pastille_statut.dart';
 import '../theme/app_theme.dart';
 import '../widgets/puce_filtre.dart';
 import '../utils/format_date.dart';
+import '../services/envoi_service.dart';
 
 class MesEnvoisScreen extends StatefulWidget {
   const MesEnvoisScreen({
@@ -27,13 +28,12 @@ class MesEnvoisScreen extends StatefulWidget {
 class _MesEnvoisScreenState extends State<MesEnvoisScreen> {
   String _filtreStatut = 'Tous';
   List<Envoi> get envois => widget.envois;
-  int _prochainNumero = 238;
 
   Future<void> _ouvrirNouvelEnvoi() async {
     final nouvelEnvoi = await Navigator.of(context).push<Envoi>(
       MaterialPageRoute<Envoi>(
         builder: (context) =>
-            NouvelEnvoiScreen(numeroSuivi: 'TRL-$_prochainNumero-CA'),
+            NouvelEnvoiScreen(numeroSuivi: genererNumeroSuivi(envois)),
       ),
     );
 
@@ -41,7 +41,6 @@ class _MesEnvoisScreenState extends State<MesEnvoisScreen> {
 
     setState(() {
       envois.add(nouvelEnvoi);
-      _prochainNumero++;
     });
 
     widget.onEnvoiAjoute(nouvelEnvoi);
