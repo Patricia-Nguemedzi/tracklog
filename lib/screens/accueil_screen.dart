@@ -15,6 +15,7 @@ class AccueilScreen extends StatelessWidget {
     required this.onOuvrirScanner,
     required this.onOuvrirNouvelEnvoi,
     required this.onRechercherColis,
+    required this.nomUtilisateur,
   });
 
   final List<Envoi> envois;
@@ -22,6 +23,7 @@ class AccueilScreen extends StatelessWidget {
   final VoidCallback onOuvrirScanner;
   final VoidCallback onOuvrirNouvelEnvoi;
   final bool Function(String code) onRechercherColis;
+  final String nomUtilisateur;
 
   @override
   Widget build(BuildContext context) {
@@ -58,21 +60,23 @@ class AccueilScreen extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          const Text(
                             'Ravis de vous revoir,',
                             style: TextStyle(
                               color: Colors.white70,
                               fontSize: 13,
                             ),
                           ),
-                          SizedBox(height: 4),
+                          const SizedBox(height: 4),
                           Text(
-                            'Patricia Nguemedzi !',
-                            style: TextStyle(
+                            '$nomUtilisateur !',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
                               color: Colors.white,
                               fontSize: 22,
                               fontWeight: FontWeight.bold,

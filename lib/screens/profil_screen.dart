@@ -5,17 +5,36 @@ import '../theme/app_theme.dart';
 class ProfilScreen extends StatelessWidget {
   const ProfilScreen({
     super.key,
+    required this.nom,
+    required this.email,
     required this.confirmationsActivees,
     required this.onConfirmationsChangees,
+    required this.onDeconnexion,
   });
 
+  final String nom;
+  final String email;
   final bool confirmationsActivees;
   final ValueChanged<bool> onConfirmationsChangees;
+  final VoidCallback onDeconnexion;
+
+  /// Initiales affichées dans le cercle, par exemple « PN ».
+  String get _initiales {
+    final mots = nom
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((mot) => mot.isNotEmpty)
+        .toList();
+    if (mots.isEmpty) return '?';
+    if (mots.length == 1) return mots.first[0].toUpperCase();
+    return (mots.first[0] + mots.last[0]).toUpperCase();
+  }
 
   /// Message pour les fonctions qui ne sont pas encore développées.
-  void _bientot(BuildContext context, String nom) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('$nom : bientôt disponible.')));
+  void _bientot(BuildContext context, String nomFonction) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('$nomFonction : bientôt disponible.')),
+    );
   }
 
   Future<void> _deconnecter(BuildContext context) async {
@@ -23,7 +42,9 @@ class ProfilScreen extends StatelessWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Se déconnecter ?'),
-        content: const Text('Voulez-vous vraiment vous déconnecter ?'),
+        content: const Text(
+          'Vous devrez saisir à nouveau vos identifiants à la prochaine ouverture.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -38,12 +59,7 @@ class ProfilScreen extends StatelessWidget {
     );
 
     if (!context.mounted || confirmation != true) return;
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Déconnexion simulée : l’application n’a pas de compte.'),
-      ),
-    );
+    onDeconnexion();
   }
 
   @override
@@ -60,9 +76,9 @@ class ProfilScreen extends StatelessWidget {
               20,
               24,
             ),
-            child: const Column(
+            child: Column(
               children: [
-                Align(
+                const Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
                     'Mon profil',
@@ -73,31 +89,31 @@ class ProfilScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                SizedBox(height: 16),
+                const SizedBox(height: 16),
                 CircleAvatar(
                   radius: 36,
                   backgroundColor: Colors.white,
                   child: Text(
-                    'PN',
-                    style: TextStyle(
+                    _initiales,
+                    style: const TextStyle(
                       color: CouleursTrackLog.violet,
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
-                SizedBox(height: 12),
+                const SizedBox(height: 12),
                 Text(
-                  'Patricia Nguemedzi',
-                  style: TextStyle(
+                  nom,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 Text(
-                  'patricianguemedzi@gmail.com',
-                  style: TextStyle(color: Colors.white70, fontSize: 13),
+                  email,
+                  style: const TextStyle(color: Colors.white70, fontSize: 13),
                 ),
               ],
             ),
@@ -119,7 +135,8 @@ class ProfilScreen extends StatelessWidget {
                         icone: Icons.place_outlined,
                         titre: 'Adresses enregistrées',
                         sousTitre: 'Gérer vos adresses de départ et d’arrivée',
-                        onTap: () => _bientot(context, 'Adresses enregistrées'),
+                        onTap: () =>
+                            _bientot(context, 'Adresses enregistrées'),
                       ),
                       _LigneParametre(
                         icone: Icons.credit_card_outlined,

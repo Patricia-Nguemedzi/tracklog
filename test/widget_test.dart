@@ -1,13 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tracklog/main.dart';
+import 'package:tracklog/models/compte.dart';
 import 'package:tracklog/screens/connexion_screen.dart';
 import 'package:tracklog/theme/app_theme.dart';
 
 void main() {
+  const compteTest = Compte(
+    nom: 'Patricia Nguemedzi',
+    email: 'patricia@exemple.com',
+    motDePasseHache: 'empreinte',
+  );
+
   testWidgets('Mes envois affiche les deux colis', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(theme: construireTheme(), home: const NavigationTrackLog()),
+      MaterialApp(
+        theme: construireTheme(),
+        home: NavigationTrackLog(compte: compteTest, onDeconnexion: () {}),
+      ),
     );
 
     expect(find.text('Patricia Nguemedzi !'), findsOneWidget);

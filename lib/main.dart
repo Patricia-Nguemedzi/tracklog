@@ -65,13 +65,30 @@ class _RacineTrackLogState extends State<RacineTrackLog> {
     });
   }
 
+  /// Ferme la session : la prochaine ouverture repassera par la connexion.
+  Future<void> _deconnecter() async {
+    final compte = _compte;
+    if (compte == null) return;
+
+    final deconnecte = compte.copieAvec(resterConnecte: false);
+    await sauvegarderCompte(deconnecte);
+
+    if (!mounted) return;
+    setState(() {
+      _compte = deconnecte;
+      _connecte = false;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_chargement) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
-    if (_connecte) return const NavigationTrackLog();
+    if (_connecte) {
+  return NavigationTrackLog(compte: _compte!, onDeconnexion: _deconnecter);
+}
 
     return ConnexionScreen(
       compte: _compte,
@@ -86,7 +103,14 @@ class _RacineTrackLogState extends State<RacineTrackLog> {
 }
 
 class NavigationTrackLog extends StatefulWidget {
-  const NavigationTrackLog({super.key});
+  const NavigationTrackLog({
+    super.key,
+    required this.compte,
+    required this.onDeconnexion,
+  });
+
+  final Compte compte;
+  final VoidCallback onDeconnexion;
 
   @override
   State<NavigationTrackLog> createState() => _NavigationTrackLogState();
@@ -246,6 +270,7 @@ class _NavigationTrackLogState extends State<NavigationTrackLog> {
             envois: _envois,
             onOuvrirScanner: _ouvrirScanner,
             onRechercherColis: _rechercherColis,
+            nomUtilisateur: widget.compte.nom,
             onOuvrirNotifications: () {
               Navigator.of(context).push<void>(
                 MaterialPageRoute<void>(
@@ -279,6 +304,9 @@ class _NavigationTrackLogState extends State<NavigationTrackLog> {
           ),
           ProfilScreen(
             confirmationsActivees: _confirmationsActivees,
+            nom: widget.compte.nom,
+            email: widget.compte.email,
+            onDeconnexion: widget.onDeconnexion,
             onConfirmationsChangees: (activees) {
               setState(() {
                 _confirmationsActivees = activees;
