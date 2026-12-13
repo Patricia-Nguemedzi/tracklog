@@ -47,5 +47,10 @@ ThemeData construireTheme() {
         );
       }),
     ),
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      backgroundColor: CouleursTrackLog.violet,
+      foregroundColor: Colors.white,
+      shape: CircleBorder(),
+    ),
   );
 }
