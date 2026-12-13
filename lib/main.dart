@@ -12,6 +12,9 @@ import 'screens/nouvel_envoi_screen.dart';
 import 'services/envoi_service.dart';
 import 'models/notification_envoi.dart';
 import 'services/stockage_service.dart';
+import 'models/compte.dart';
+import 'screens/connexion_screen.dart';
+import 'services/compte_service.dart';
 
 void main() {
   runApp(const TrackLogApp());
@@ -26,7 +29,58 @@ class TrackLogApp extends StatelessWidget {
     return MaterialApp(
       title: 'tracklog',
       theme: construireTheme(),
-      home: const NavigationTrackLog(),
+      home: const RacineTrackLog(),
+    );
+  }
+}
+
+/// Choisit l'écran de départ : chargement, connexion ou application.
+class RacineTrackLog extends StatefulWidget {
+  const RacineTrackLog({super.key});
+
+  @override
+  State<RacineTrackLog> createState() => _RacineTrackLogState();
+}
+
+class _RacineTrackLogState extends State<RacineTrackLog> {
+  bool _chargement = true;
+  bool _connecte = false;
+  Compte? _compte;
+
+  @override
+  void initState() {
+    super.initState();
+    _chargerSession();
+  }
+
+  /// Relit le compte enregistré et ouvre la session si elle a été conservée.
+  Future<void> _chargerSession() async {
+    final compte = await chargerCompte();
+    if (!mounted) return;
+
+    setState(() {
+      _compte = compte;
+      _connecte = compte?.resterConnecte ?? false;
+      _chargement = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_chargement) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    if (_connecte) return const NavigationTrackLog();
+
+    return ConnexionScreen(
+      compte: _compte,
+      onConnexion: (compte) {
+        setState(() {
+          _compte = compte;
+          _connecte = true;
+        });
+      },
     );
   }
 }
