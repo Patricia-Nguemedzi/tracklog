@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/envoi.dart';
+import '../theme/app_theme.dart';
 
 /// Prix de chaque option de livraison, en dollars.
 const Map<String, double> _prixOptions = {
@@ -104,6 +105,23 @@ class _NouvelEnvoiScreenState extends State<NouvelEnvoiScreen> {
       appBar: AppBar(
         title: Text(estModification ? 'Modifier l\'envoi' : 'Nouvel envoi'),
       ),
+
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          child: FilledButton(
+            onPressed: _validerEnvoi,
+            style: FilledButton.styleFrom(
+              backgroundColor: CouleursTrackLog.violet,
+              padding: const EdgeInsets.symmetric(vertical: 14),
+            ),
+            child: Text(
+              estModification ? 'Enregistrer' : "Valider l'expédition",
+            ),
+          ),
+        ),
+      ),
+
       body: Form(
         key: _formKey,
         child: ListView(
@@ -242,12 +260,6 @@ class _NouvelEnvoiScreenState extends State<NouvelEnvoiScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _validerEnvoi,
-              child: Text(
-                estModification ? 'Enregistrer' : "Valider l'expédition",
-              ),
-            ),
           ],
         ),
       ),
