@@ -11,6 +11,7 @@ import 'theme/app_theme.dart';
 import 'screens/nouvel_envoi_screen.dart';
 import 'services/envoi_service.dart';
 import 'models/notification_envoi.dart';
+import 'services/stockage_service.dart';
 
 void main() {
   runApp(const TrackLogApp());
@@ -82,6 +83,29 @@ class _NavigationTrackLogState extends State<NavigationTrackLog> {
     ),
   ];
 
+  @override
+  void initState() {
+    super.initState();
+    _chargerEnvois();
+  }
+
+  /// Relit les envois enregistrés lors de la dernière utilisation.
+  Future<void> _chargerEnvois() async {
+    final enregistres = await chargerEnvois();
+    if (!mounted || enregistres == null) return;
+
+    setState(() {
+      _envois
+        ..clear()
+        ..addAll(enregistres);
+    });
+  }
+
+  /// Enregistre la liste des envois dans le fichier local.
+  void _enregistrer() {
+    sauvegarderEnvois(_envois);
+  }
+
   /// Ouvre les détails d'un envoi, puis applique la modification éventuelle.
   Future<void> _ouvrirDetails(Envoi envoi) async {
     final envoiModifie = await Navigator.of(context).push<Envoi>(
@@ -92,6 +116,7 @@ class _NavigationTrackLogState extends State<NavigationTrackLog> {
             setState(() {
               _envois.remove(envoi);
             });
+            _enregistrer();
           },
         ),
       ),
@@ -105,6 +130,7 @@ class _NavigationTrackLogState extends State<NavigationTrackLog> {
     setState(() {
       _envois[index] = envoiModifie;
     });
+    _enregistrer();
   }
 
   Future<void> _ouvrirScanner() async {
@@ -153,6 +179,7 @@ class _NavigationTrackLogState extends State<NavigationTrackLog> {
         );
       }
     });
+    _enregistrer();
   }
 
   @override
@@ -189,9 +216,11 @@ class _NavigationTrackLogState extends State<NavigationTrackLog> {
                   );
                 }
               });
+              _enregistrer();
             },
             onEnvoisModifies: () {
               setState(() {});
+              _enregistrer();
             },
           ),
           ProfilScreen(
