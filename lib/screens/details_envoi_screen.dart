@@ -144,28 +144,11 @@ class DetailsEnvoiScreen extends StatelessWidget {
             ),
           ),
 
-          ListTile(),
+          //ListTile(),
 
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: () async {
-              final envoiModifie = await Navigator.of(context).push<Envoi>(
-                MaterialPageRoute<Envoi>(
-                  builder: (context) => NouvelEnvoiScreen(
-                    numeroSuivi: envoi.numeroSuivi,
-                    envoiInitial: envoi,
-                  ),
-                ),
-              );
-
-              if (!context.mounted || envoiModifie == null) return;
-              Navigator.of(context).pop(envoiModifie);
-            },
-            child: const Text('Modifier l’envoi'),
-          ),
-
-          const SizedBox(height: 16),
-          const SizedBox(height: 20),
+          //const SizedBox(height: 16),
+          //const SizedBox(height: 16),
+          const SizedBox(height: 12),
           Text(
             'Chronologie des étapes',
             style: Theme.of(context).textTheme.titleMedium,
@@ -198,6 +181,29 @@ class DetailsEnvoiScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
+
+          FilledButton(
+            onPressed: () async {
+              final envoiModifie = await Navigator.of(context).push<Envoi>(
+                MaterialPageRoute<Envoi>(
+                  builder: (context) => NouvelEnvoiScreen(
+                    numeroSuivi: envoi.numeroSuivi,
+                    envoiInitial: envoi,
+                  ),
+                ),
+              );
+
+              if (!context.mounted || envoiModifie == null) return;
+              Navigator.of(context).pop(envoiModifie);
+            },
+            style: FilledButton.styleFrom(
+              backgroundColor: CouleursTrackLog.violet,
+              padding: const EdgeInsets.symmetric(vertical: 14),
+            ),
+
+            child: const Text('Modifier l’envoi'),
+          ),
+
           OutlinedButton(
             onPressed: () async {
               final confirmation = await showDialog<bool>(

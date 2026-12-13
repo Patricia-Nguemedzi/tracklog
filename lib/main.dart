@@ -45,7 +45,6 @@ class _NavigationTrackLogState extends State<NavigationTrackLog> {
     NotificationEnvoi(
       message: 'Colis TRL-237-CA pris en charge à Toronto.',
       date: DateTime.now().subtract(const Duration(days: 1)),
-      lue: true,
     ),
     NotificationEnvoi(
       message: 'Livraison TRL-198-CA effectuée avec succès.',
@@ -195,7 +194,10 @@ class _NavigationTrackLogState extends State<NavigationTrackLog> {
           });
         },
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Accueil'),
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            label: 'Accueil',
+          ),
           NavigationDestination(
             icon: Icon(Icons.inventory_2_outlined),
             label: 'Mes envois',
