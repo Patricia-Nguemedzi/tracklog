@@ -5,6 +5,7 @@ import '../theme/app_theme.dart';
 import '../utils/format_date.dart';
 import '../widgets/pastille_statut.dart';
 import '../widgets/ligne_progression.dart';
+import '../widgets/barre_recherche_colis.dart';
 
 class AccueilScreen extends StatelessWidget {
   const AccueilScreen({
@@ -13,12 +14,14 @@ class AccueilScreen extends StatelessWidget {
     required this.onOuvrirNotifications,
     required this.onOuvrirScanner,
     required this.onOuvrirNouvelEnvoi,
+    required this.onRechercherColis,
   });
 
   final List<Envoi> envois;
   final VoidCallback onOuvrirNotifications;
   final VoidCallback onOuvrirScanner;
   final VoidCallback onOuvrirNouvelEnvoi;
+  final bool Function(String code) onRechercherColis;
 
   @override
   Widget build(BuildContext context) {
@@ -49,37 +52,49 @@ class AccueilScreen extends StatelessWidget {
               20,
               MediaQuery.of(context).padding.top + 16,
               12,
-              24,
+              20,
             ),
-            child: Row(
+            child: Column(
               children: [
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Ravis de vous revoir,',
-                        style: TextStyle(color: Colors.white70, fontSize: 13),
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Ravis de vous revoir,',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 13,
+                            ),
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            'Patricia Nguemedzi !',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
                       ),
-                      SizedBox(height: 4),
-                      Text(
-                        'Patricia Nguemedzi !',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                        ),
+                    ),
+                    IconButton(
+                      onPressed: onOuvrirNotifications,
+                      tooltip: 'Notifications',
+                      icon: const Icon(
+                        Icons.notifications_outlined,
+                        color: Colors.white,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                IconButton(
-                  onPressed: onOuvrirNotifications,
-                  tooltip: 'Notifications',
-                  icon: const Icon(
-                    Icons.notifications_outlined,
-                    color: Colors.white,
-                  ),
+                const SizedBox(height: 16),
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: BarreRechercheColis(onRechercher: onRechercherColis),
                 ),
               ],
             ),

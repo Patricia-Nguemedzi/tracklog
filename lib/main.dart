@@ -82,15 +82,8 @@ class _NavigationTrackLogState extends State<NavigationTrackLog> {
     ),
   ];
 
-  Future<void> _ouvrirScanner() async {
-    final envoi = await Navigator.of(context).push<Envoi>(
-      MaterialPageRoute<Envoi>(
-        builder: (context) => ScannerScreen(envois: _envois),
-      ),
-    );
-
-    if (!mounted || envoi == null) return;
-
+  /// Ouvre les détails d'un envoi, puis applique la modification éventuelle.
+  Future<void> _ouvrirDetails(Envoi envoi) async {
     final envoiModifie = await Navigator.of(context).push<Envoi>(
       MaterialPageRoute<Envoi>(
         builder: (context) => DetailsEnvoiScreen(
@@ -112,6 +105,30 @@ class _NavigationTrackLogState extends State<NavigationTrackLog> {
     setState(() {
       _envois[index] = envoiModifie;
     });
+  }
+
+  Future<void> _ouvrirScanner() async {
+    final envoi = await Navigator.of(context).push<Envoi>(
+      MaterialPageRoute<Envoi>(
+        builder: (context) => ScannerScreen(envois: _envois),
+      ),
+    );
+
+    if (!mounted || envoi == null) return;
+    await _ouvrirDetails(envoi);
+  }
+
+  /// Cherche un colis par son numéro. Renvoie vrai s'il existe.
+  bool _rechercherColis(String valeur) {
+    final code = valeur.trim().toUpperCase();
+
+    for (final envoi in _envois) {
+      if (envoi.numeroSuivi.toUpperCase() == code) {
+        _ouvrirDetails(envoi);
+        return true;
+      }
+    }
+    return false;
   }
 
   Future<void> _ouvrirNouvelEnvoi() async {
@@ -147,6 +164,7 @@ class _NavigationTrackLogState extends State<NavigationTrackLog> {
           AccueilScreen(
             envois: _envois,
             onOuvrirScanner: _ouvrirScanner,
+            onRechercherColis: _rechercherColis,
             onOuvrirNotifications: () {
               Navigator.of(context).push<void>(
                 MaterialPageRoute<void>(
